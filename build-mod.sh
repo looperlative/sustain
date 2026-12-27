@@ -11,7 +11,7 @@
 # S66modui export LV2_PATH="/usr/lib/lv2:/data/mod/lv2" - so a pedal can be added
 # or replaced without reflashing, and it survives an A/B upgrade.
 #
-# The tar is rooted the same way LoopPad_Jack/plugins/build-plugins.sh roots its
+# The tar is rooted the same way LoopPad_Jack2/plugins/build-plugins.sh roots its
 # deploy stream (entries are ./sustain.lv2/...), so the two are interchangeable
 # at the receiving end:
 #
@@ -38,8 +38,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-# Override if LoopPad_Jack lives elsewhere.
-LOOPPAD_ROOT="${LOOPPAD_ROOT:-${HOME}/Sources/LoopPad_Jack}"
+# Override if LoopPad_Jack2 lives elsewhere.
+LOOPPAD_ROOT="${LOOPPAD_ROOT:-${HOME}/Sources/LoopPad_Jack2}"
 OUT="${LOOPPAD_ROOT}/Buildroot/build/output"
 SYSROOT="${OUT}/staging"
 CC="${OUT}/host/bin/aarch64-buildroot-linux-gnu-gcc"
@@ -98,6 +98,8 @@ install -m 644 "${HERE}/sustain_stereo.ttl" "${BUNDLE}/sustain_stereo.ttl"
 install -m 644 "${HERE}/modgui.ttl"         "${BUNDLE}/modgui.ttl"
 cp -r "${HERE}/modgui" "${BUNDLE}/modgui"
 chmod -R a+rX "${BUNDLE}/modgui"
+# The GPL asks for its text to go along with the program.
+install -m 644 "${HERE}/LICENSE" "${BUNDLE}/LICENSE"
 chmod 644 "${BUNDLE}/${SO_NAME}"
 
 # --- gate ------------------------------------------------------------------
