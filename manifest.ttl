@@ -1,0 +1,26 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Two plugins, one binary. lv2_descriptor() in sustain.c returns the mono pedal
+# at index 0 and the stereo one at index 1; they share every function and differ
+# only in channel count. Same arrangement as artyfx.lv2 and the swh bundles
+# already on the device.
+
+<http://looperlative.com/plugins/sustain>
+    a lv2:Plugin ;
+    lv2:binary <sustain.so> ;
+    rdfs:seeAlso <sustain.ttl> .
+
+<http://looperlative.com/plugins/sustain_stereo>
+    a lv2:Plugin ;
+    lv2:binary <sustain.so> ;
+    rdfs:seeAlso <sustain_stereo.ttl> .
+
+# Kept as separate statements so a host that cannot parse the MOD vocabulary
+# still gets both plugins from the blocks above. One modgui.ttl carries a
+# modgui:gui block for each.
+<http://looperlative.com/plugins/sustain> rdfs:seeAlso <modgui.ttl> .
+<http://looperlative.com/plugins/sustain_stereo> rdfs:seeAlso <modgui.ttl> .

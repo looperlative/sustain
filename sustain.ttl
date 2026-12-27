@@ -1,0 +1,119 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix pprops: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix mod:    <http://moddevices.com/ns/mod#> .
+
+# Control ports are indices 0-6 and audio 7-8. A modgui:port block's lv2:index
+# is the index among the CONTROL ports, 0-based, not the lv2:index below;
+# ordering the ports this way makes the two agree, so getting it wrong is not
+# possible. Getting it wrong elsewhere mislabels the pedal's controls silently.
+
+<http://looperlative.com/plugins/sustain>
+    a lv2:Plugin, lv2:DelayPlugin ;
+    lv2:project [
+        a doap:Project ;
+        doap:name "Looperlative Sustain LV2 Plugin" ;
+        doap:maintainer [
+            a foaf:Organization ;
+            foaf:name "Looperlative Audio Products" ;
+            foaf:homepage <http://looperlative.com/> ;
+        ] ;
+    ] ;
+
+    doap:name "Looperlative Sustain" ;
+    doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
+    rdfs:comment "Infinite sustain. Capture a chord from the input and it circulates in a fixed-length feedback delay tank, holding under whatever is played over the top until it is faded away. Damping and four allpass diffusers sit inside the loop, so each pass smears a little further and the attack and rhythm of the capture dissolve while its harmony stays - a held pad rather than a phrase coming round again. Nothing is replayed from a start point, so there is no loop seam at all. Fade is a mute: it takes everything down to silence and holds there until pressed again." ;
+
+    # No allocation, locking or I/O in run().
+    lv2:optionalFeature lv2:hardRTCapable ;
+
+    mod:brand "Looperlative" ;
+    mod:label "Sustain" ;
+
+    lv2:port [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 0 ;
+        lv2:symbol "capture" ;
+        lv2:name "Capture" ;
+        lv2:default 0.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 1.0 ;
+        lv2:portProperty lv2:toggled, pprops:trigger ;
+        rdfs:comment "Momentary. Press once and an empty loop starts running - you hear it immediately - and everything you play is summed into it each time it comes round, so it builds up as you play. Press again to stop adding; the loop holds what is in it at that instant and goes on smearing. There is no minimum length to wait for. While the window is open the feedback sits a little under unity, so older layers recede about a dB each lap and a long overdub settles rather than piling up. Pressing again starts a new empty loop. run() detects the rising edge, so this is a trigger and not a setting - it must return to 0 between presses or the second press does nothing." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 1 ;
+        lv2:symbol "fade" ;
+        lv2:name "Fade" ;
+        lv2:default 0.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 1.0 ;
+        lv2:portProperty lv2:toggled, pprops:trigger ;
+        rdfs:comment "Momentary. Press while a chord is sustaining and the held chord alone ramps away over Fade Time; the tank is emptied at the end of the ramp and the pedal is back at idle, ready for the next capture. The live input is never touched by it - you play straight through a fade and out the other side - and there is no second press to remember. Pressing Capture during a fade cancels it and starts a new chord. Does nothing from idle or while capturing, because in neither is there a held chord to end. Rising-edge detected, like Capture." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 2 ;
+        lv2:symbol "fade_time" ;
+        lv2:name "Fade Time" ;
+        lv2:default 2.0 ;
+        lv2:minimum 0.1 ;
+        lv2:maximum 10.0 ;
+        units:unit units:s ;
+        rdfs:comment "How long the held chord takes to ramp away when Fade is pressed. Read once at the press, so turning it during a fade does not change the fade already running. It governs the chord only - the live input is not ramped by anything." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 3 ;
+        lv2:symbol "length" ;
+        lv2:name "Length" ;
+        lv2:default 0.8 ;
+        lv2:minimum 0.2 ;
+        lv2:maximum 2.0 ;
+        units:unit units:s ;
+        rdfs:comment "How long the loop is. Short thickens the capture into a drone, long keeps more of the phrase. It is close rather than exact: the diffusers sit inside the feedback path so their own delay is part of the round trip, and the delay line makes a fixed allowance for them that deliberately does not track Smear. At Length 0.8 the loop comes round at about 0.71 s with Smear off and 1.03 s with it at maximum. Turning it while a chord is holding bends the pitch of everything going round, the way moving a tape head would; it is slewed over about 200 ms so it glides." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 4 ;
+        lv2:symbol "tone" ;
+        lv2:name "Tone" ;
+        lv2:default 50.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 100.0 ;
+        units:unit units:pc ;
+        rdfs:comment "A lowpass on the OUTPUT, from 1.2 kHz at 0 to 12 kHz at 100. It is not in the feedback path and must not be: applied on every lap it would be a loop gain under one at every frequency and the held sound would slowly go dull and disappear. Here it is a tone control and nothing more." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 5 ;
+        lv2:symbol "level" ;
+        lv2:name "Level" ;
+        lv2:default 80.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 100.0 ;
+        units:unit units:pc ;
+        rdfs:comment "The held chord against the live input. The dry passes through at unity always, so this sets how far under what you are playing the sustained chord sits. At 0 only the dry is heard, but the tank keeps running, so opening the knob does not burst stale audio." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 6 ;
+        lv2:symbol "smear" ;
+        lv2:name "Smear" ;
+        lv2:default 55.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 100.0 ;
+        units:unit units:pc ;
+        rdfs:comment "How hard the loop is diffused on every lap. The diffusion is INSIDE the feedback path, so it accumulates: what is heard after ten laps has been through the diffusers ten times, and the held sound goes on changing for as long as it is held rather than repeating. At 0 the loop plays back verbatim. By about 45 it has stopped being identifiable as a loop at all. The knob is curved rather than linear because an allpass does almost nothing until its coefficient is well up. Raising it lengthens the loop, since the diffusers own delay is part of the round trip." ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 7 ;
+        lv2:symbol "in" ;
+        lv2:name "Input" ;
+    ], [
+        a lv2:OutputPort, lv2:AudioPort ;
+        lv2:index 8 ;
+        lv2:symbol "out" ;
+        lv2:name "Output" ;
+    ] .

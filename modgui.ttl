@@ -1,0 +1,96 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+
+# One modgui:gui block per plugin in the bundle, the way artyfx.lv2's
+# modguis.ttl does it. Both point at the SAME icon template and stylesheet:
+# the template takes the pedal name from modgui:label and iterates the audio
+# port lists generically, so it draws one or two jacks a side without an edit,
+# and {{{cns}}} namespaces the CSS per plugin so sharing one file is safe.
+# Only the screenshot and thumbnail differ, because the name is painted into
+# them.
+#
+# lv2:index below is the index among the plugin's CONTROL ports, 0-based. Both
+# DSP TTLs order their ports so that this is also their lv2:index there.
+
+<http://looperlative.com/plugins/sustain>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/icon-sustain.html> ;
+        modgui:stylesheet <modgui/stylesheet-sustain.css> ;
+        modgui:screenshot <modgui/screenshot-sustain.png> ;
+        modgui:thumbnail <modgui/thumbnail-sustain.png> ;
+        modgui:brand "Looperlative" ;
+        modgui:label "Sustain" ;
+        modgui:port [
+            lv2:index 0 ;
+            lv2:symbol "capture" ;
+            lv2:name "Capture" ;
+        ] , [
+            lv2:index 1 ;
+            lv2:symbol "fade" ;
+            lv2:name "Fade" ;
+        ] , [
+            lv2:index 2 ;
+            lv2:symbol "fade_time" ;
+            lv2:name "Fade Time" ;
+        ] , [
+            lv2:index 3 ;
+            lv2:symbol "length" ;
+            lv2:name "Length" ;
+        ] , [
+            lv2:index 4 ;
+            lv2:symbol "tone" ;
+            lv2:name "Tone" ;
+        ] , [
+            lv2:index 5 ;
+            lv2:symbol "level" ;
+            lv2:name "Level" ;
+        ] , [
+            lv2:index 6 ;
+            lv2:symbol "smear" ;
+            lv2:name "Smear" ;
+        ] ;
+    ] .
+
+<http://looperlative.com/plugins/sustain_stereo>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/icon-sustain.html> ;
+        modgui:stylesheet <modgui/stylesheet-sustain.css> ;
+        modgui:screenshot <modgui/screenshot-sustain-stereo.png> ;
+        modgui:thumbnail <modgui/thumbnail-sustain-stereo.png> ;
+        modgui:brand "Looperlative" ;
+        modgui:label "Sustain Stereo" ;
+        modgui:port [
+            lv2:index 0 ;
+            lv2:symbol "capture" ;
+            lv2:name "Capture" ;
+        ] , [
+            lv2:index 1 ;
+            lv2:symbol "fade" ;
+            lv2:name "Fade" ;
+        ] , [
+            lv2:index 2 ;
+            lv2:symbol "fade_time" ;
+            lv2:name "Fade Time" ;
+        ] , [
+            lv2:index 3 ;
+            lv2:symbol "length" ;
+            lv2:name "Length" ;
+        ] , [
+            lv2:index 4 ;
+            lv2:symbol "tone" ;
+            lv2:name "Tone" ;
+        ] , [
+            lv2:index 5 ;
+            lv2:symbol "level" ;
+            lv2:name "Level" ;
+        ] , [
+            lv2:index 6 ;
+            lv2:symbol "smear" ;
+            lv2:name "Smear" ;
+        ] ;
+    ] .

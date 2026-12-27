@@ -1,0 +1,300 @@
+/* Copyright (C) 2026 Robert Amstadt
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+/* LOOPERLATIVE SUSTAIN - MOD PEDAL UI
+ *
+ * Deliberately image-free apart from the footswitch, which is mod-ui's own
+ * shared asset. The pedal body, the knobs and the two buttons are CSS
+ * gradients, so this bundle carries no pedal art and borrows none from the
+ * GPL-3.0 dm-* bundles.
+ *
+ * The knobs work because mod-ui's control widget honours mod-widget-rotation
+ * (modgui.js, getAndSetSize): with that attribute set it skips the filmstrip
+ * sprite entirely and applies a CSS `transform: rotate()` instead, sweeping
+ * -135deg to +135deg for a value of 270. Without the attribute mod-ui would
+ * wait for a background-image to measure and the knob would never initialise.
+ *
+ * The buttons work because mod-ui's switch widget adds an `on` or `off` class
+ * to its element on every value change (modgui.js, switchWidget setValue).
+ * Capture and Fade are pprops:trigger ports, so a press lights the cap for the
+ * ~100 ms before mod-ui sends the default back - the flash IS the feedback,
+ * which is why the lit state is much brighter than a latching toggle would
+ * need to be.
+ *
+ * {{{cns}}} is mod-ui's per-plugin class namespace and {{{ns}}} is the query
+ * string that points /resources/... at THIS bundle. Bare /resources paths fall
+ * through to mod-ui's shared assets, which is what the footswitch wants.
+ *
+ * 562px. Three 66px knobs are the most that fit across a 230px pedal, so the
+ * five wrap into two rows - Length / Tone / Smear, the three that shape the
+ * held chord, and then Level / Fade Time - with the two buttons under them.
+ * The wrap is the browser's, not ours: the knobs are inline-block inside one
+ * centred .mod-control-group, so the second row centres itself and adding or
+ * removing a knob needs no geometry change here.
+ * tools/make-modgui-images.py mirrors the geometry below; change one, change both.
+ *
+ * Burnt amber, so this is told apart at thumbnail size from the sibling green
+ * delay and the two blue-grey choruses.
+ */
+
+@import url(/fonts/questrial/stylesheet.css);
+@import url(/fonts/nexa/stylesheet.css);
+
+/* = CONTAINER
+================================================ */
+.mod-pedal-sustain{{{cns}}} {
+    position: absolute;
+    width: 230px;
+    height: 562px;
+    border-radius: 16px;
+    background:
+        linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 42%),
+        linear-gradient(180deg, #7a4a1e 0%, #5a3414 46%, #3a2010 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.28),
+        inset 0 -2px 6px rgba(0,0,0,.55),
+        0 6px 14px rgba(0,0,0,.45);
+}
+
+/* Screw heads, one per corner. Cheap depth cue, no image. */
+.mod-pedal-sustain{{{cns}}}::before,
+.mod-pedal-sustain{{{cns}}}::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 9px;
+    background:
+        radial-gradient(circle at 4px 4px, #241208 0 3px, rgba(0,0,0,0) 4px) left top no-repeat,
+        radial-gradient(circle at 5px 4px, #241208 0 3px, rgba(0,0,0,0) 4px) right top no-repeat;
+    background-size: 9px 9px, 9px 9px;
+}
+.mod-pedal-sustain{{{cns}}}::before { top: 11px; }
+.mod-pedal-sustain{{{cns}}}::after  { bottom: 11px; }
+
+/* = AUDIO PORTS
+================================================
+ * Only the vertical offset is ours - mod-ui's pedals.css already pins these to
+ * the left and right edges. One in and one out, so they need far less room than
+ * the sibling delay's two of each.
+ */
+.mod-pedal-sustain{{{cns}}} .mod-pedal-input  { top: 222px; }
+.mod-pedal-sustain{{{cns}}} .mod-pedal-output { top: 222px; }
+
+/* = BRAND
+================================================ */
+.mod-pedal-sustain{{{cns}}} .mod-plugin-brand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 297px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-plugin-brand h1 {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 10px 0;
+    font-family: "Nexa", Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    /* 1px, not 3px: "LOOPERLATIVE" is twelve characters and 3px of tracking
+     * pushes the plate to roughly 185px inside a 230px pedal. */
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.62);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 9px;
+}
+
+/* = PLUGIN NAME
+================================================ */
+.mod-pedal-sustain{{{cns}}} .mod-plugin-name {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 477px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-plugin-name h1 {
+    margin: 0;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1;
+    color: #f7f3ef;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+
+/* = BYPASS LIGHT
+================================================
+ * background-image comes from mod-ui's pedals.css (.mod-light.on / .off), so
+ * only the box needs placing.
+ */
+.mod-pedal-sustain{{{cns}}} .mod-light {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 342px;
+    height: 32px;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+/* = FOOTSWITCH
+================================================
+ * Shared mod-ui asset: a two-frame strip, off on the bottom half and on on the
+ * top, which is why the .on rule only moves background-position-y.
+ */
+.mod-pedal-sustain{{{cns}}} .mod-footswitch {
+    position: absolute !important;
+    bottom: 100px;
+    left: 13px;
+    right: 13px;
+    margin: auto;
+    width: 66px;
+    height: 66px;
+    cursor: pointer;
+    background-image: url(/resources/pedals/footswitch.png);
+    background-position: bottom center;
+    background-repeat: no-repeat;
+    background-size: auto 132px;
+}
+.mod-pedal-sustain{{{cns}}} .mod-footswitch.on {
+    background-position-y: top !important;
+}
+
+/* = KNOBS
+================================================ */
+.mod-pedal-sustain{{{cns}}} .mod-control-group {
+    position: relative;
+    margin: 26px 8px 0 !important;
+    text-align: center;
+    z-index: 30;
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-control-group .mod-knob {
+    display: inline-block;
+    position: relative;
+    width: 66px;
+    margin-bottom: 8px;
+    vertical-align: top;
+}
+
+/* This is the element mod-ui rotates. Keep the pointer as a child so it turns
+ * with the cap; nothing here may be overflow:hidden or the pointer is clipped
+ * at the extremes of the sweep. */
+.mod-pedal-sustain{{{cns}}} .mod-control-group .mod-knob .mod-knob-image {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    border-radius: 50%;
+    cursor: ns-resize;
+    background:
+        radial-gradient(circle at 50% 34%, #f2ede6 0%, #cbc3b6 46%, #8f8778 78%, #625a4c 100%);
+    box-shadow:
+        0 2px 4px rgba(0,0,0,.55),
+        inset 0 -2px 5px rgba(0,0,0,.35),
+        inset 0 2px 3px rgba(255,255,255,.55);
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-control-group .mod-knob .mod-knob-pointer {
+    position: absolute;
+    left: 50%;
+    top: 5px;
+    width: 3px;
+    height: 17px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: #1a120a;
+    box-shadow: 0 1px 0 rgba(255,255,255,.35);
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-control-group .mod-knob > span.mod-knob-title {
+    display: block;
+    margin-top: 5px;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    font-size: 9px;
+    font-weight: bold;
+    line-height: 1;
+    text-transform: uppercase;
+    /* 0, not 1px: "FADE TIME" is the longest of the five and any tracking at
+     * all wraps it inside a 66px knob column, which the overflow then clips. */
+    letter-spacing: 0;
+    color: rgba(255,255,255,.85);
+    overflow: hidden;
+}
+
+/* mod-ui turns this into an editable field on click, so it needs to stay
+ * clickable and readable rather than being decoration. It is where the tank
+ * length and the fade time in seconds, and the three percentages, are read
+ * off. */
+.mod-pedal-sustain{{{cns}}} .mod-control-group .mod-knob > span.mod-knob-value {
+    display: block;
+    margin-top: 3px;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.3;
+    color: rgba(255,255,255,.55);
+    cursor: text;
+    overflow: hidden;
+}
+
+/* = BUTTONS
+================================================
+ * Capture and Fade. Not knobs: both are momentary triggers in the DSP, and a
+ * knob would suggest a setting that persists.
+ */
+.mod-pedal-sustain{{{cns}}} .mod-button-group {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 220px;
+    text-align: center;
+    z-index: 30;
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-button-group .mod-button {
+    display: inline-block;
+    position: relative;
+    width: 94px;
+    vertical-align: top;
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-button-group .mod-button .mod-button-cap {
+    width: 74px;
+    height: 30px;
+    margin: 0 auto;
+    border-radius: 6px;
+    cursor: pointer;
+    background: linear-gradient(180deg, #4a2a12 0%, #2e190a 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.18),
+        inset 0 -2px 4px rgba(0,0,0,.55),
+        0 2px 4px rgba(0,0,0,.5);
+    transition: background .06s linear, box-shadow .06s linear;
+}
+
+/* The pressed state. mod-ui holds this for about 100 ms on a trigger port, so
+ * it has to read as a flash from across a room rather than as a subtle change. */
+.mod-pedal-sustain{{{cns}}} .mod-button-group .mod-button .mod-button-cap.on {
+    background: linear-gradient(180deg, #ffc879 0%, #f08a1e 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.6),
+        inset 0 -2px 4px rgba(120,50,0,.5),
+        0 0 12px rgba(255,160,50,.85);
+}
+
+.mod-pedal-sustain{{{cns}}} .mod-button-group .mod-button > span.mod-button-title {
+    display: block;
+    margin-top: 6px;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.85);
+    overflow: hidden;
+}
