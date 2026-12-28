@@ -29,8 +29,8 @@
     doap:name "Looperlative Sustain" ;
     doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
     lv2:minorVersion 2 ;
-    lv2:microVersion 0 ;
-    rdfs:comment "Infinite sustain. Capture a chord from the input and it circulates in a fixed-length feedback delay tank, holding under whatever is played over the top until it is faded away. Damping and four allpass diffusers sit inside the loop, so each pass smears a little further and the attack and rhythm of the capture dissolve while its harmony stays - a held pad rather than a phrase coming round again. Nothing is replayed from a start point, so there is no loop seam at all. Fade is a mute: it takes everything down to silence and holds there until pressed again." ;
+    lv2:microVersion 2 ;
+    rdfs:comment "Infinite sustain. Capture a chord from the input and it circulates in a fixed-length feedback delay tank, holding under whatever is played over the top until it is faded away. Damping and four allpass diffusers sit inside the loop, so each pass smears a little further and the attack and rhythm of the capture dissolve while its harmony stays - a held pad rather than a phrase coming round again. Nothing is replayed from a start point, so there is no loop seam at all. Fade ends the held chord and nothing else: it ramps away over Fade Time while you play on." ;
 
     # No allocation, locking or I/O in run().
     lv2:optionalFeature lv2:hardRTCapable ;
