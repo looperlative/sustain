@@ -135,7 +135,7 @@ is not seen.
 
 Cross-compiles against the LoopPad rootfs toolchain — the same compiler that
 built the image, so the `.so` is ABI-identical to it by construction. Set
-`LOOPPAD_ROOT` if `LoopPad_Jack2` is not at `~/Sources/LoopPad_Jack2`; the rootfs
+`LOOPPAD_ROOT` if `LoopPad_Unified` is not at `~/Sources/LoopPad_Unified`; the rootfs
 must have been built at least once, since both the compiler and the LV2 headers
 come out of `Buildroot/build/output`.
 
